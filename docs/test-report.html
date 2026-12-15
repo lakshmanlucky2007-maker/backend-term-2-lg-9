@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LG9 Warehouse Inventory — Live Verification Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      color: #f8fafc;
+      letter-spacing: -0.3px;
+    }
+    .hero p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .stats {
+      display: flex;
+      gap: 14px;
+    }
+    .stat-box {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .stat-num.green { color: #22c55e; }
+    .stat-num.red { color: #ef4444; }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+    }
+    .section-heading {
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      font-size: 20px;
+      color: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .cp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .cp-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .cp-card.cp-pass { border-top: 3px solid #22c55e; }
+    .cp-card.cp-fail { border-top: 3px solid #ef4444; }
+    .cp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .cp-badge {
+      font-weight: 700;
+      font-size: 13px;
+      color: #38bdf8;
+    }
+    .cp-role {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .cp-desc {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .pill-pass { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+    .pill-fail { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .test-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .border-pass { border-left: 4px solid #22c55e; }
+    .border-fail { border-left: 4px solid #ef4444; }
+    .test-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .test-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .test-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .method-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .method-get { background: #0369a1; color: #e0f2fe; }
+    .method-post { background: #15803d; color: #dcfce7; }
+    .method-put { background: #b45309; color: #fef3c7; }
+    .method-patch { background: #6d28d9; color: #ede9fe; }
+    .method-delete { background: #b91c1c; color: #fee2e2; }
+    .method-db { background: #0f766e; color: #ccfbf1; }
+    .endpoint {
+      background: #0f172a;
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .test-title {
+      font-weight: 600;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .cp-tag {
+      font-size: 11px;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+    .http-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .http-pass { background: #14532d; color: #86efac; }
+    .http-fail { background: #7f1d1d; color: #fecaca; }
+    .test-note {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .payload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .code-box {
+      background: #0b1220;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+    .code-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    pre {
+      margin: 0;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 190px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="summary-section">
+      <div class="hero">
+        <div>
+          <h1>LG9 — Warehouse Inventory Backend (Brief 33)</h1>
+          <p>Live End-to-End Verification against MongoDB Atlas &bull; Generated: 2026-12-15T15:57:07.051Z</p>
+        </div>
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-num">21</div>
+            <div class="stat-label">Total Checks</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green">21</div>
+            <div class="stat-label">Passed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green">0</div>
+            <div class="stat-label">Failed</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">
+        <span>All 5 Checkpoints Summary</span>
+        <span class="section-sub">Node.js + Express + MongoDB Atlas (Mongoose)</span>
+      </h2>
+      <div class="cp-grid">
+        
+        <div class="cp-card cp-pass">
+          <div class="cp-top">
+            <span class="cp-badge">Checkpoint 1</span>
+            <span class="status-pill pill-pass">PASSED (5/5)</span>
+          </div>
+          <div class="cp-role">Role 1 — Patchigolla Lakshman (252U1R9120)</div>
+          <div class="cp-desc">Server, MongoDB Atlas, Register &amp; bcrypt Password Hashing</div>
+        </div>
+      
+        <div class="cp-card cp-pass">
+          <div class="cp-top">
+            <span class="cp-badge">Checkpoint 2</span>
+            <span class="status-pill pill-pass">PASSED (2/2)</span>
+          </div>
+          <div class="cp-role">Role 2 — Neeradi Pranitha (252U1R9110)</div>
+          <div class="cp-desc">User Login &amp; Signed JWT Token Generation</div>
+        </div>
+      
+        <div class="cp-card cp-pass">
+          <div class="cp-top">
+            <span class="cp-badge">Checkpoint 3</span>
+            <span class="status-pill pill-pass">PASSED (3/3)</span>
+          </div>
+          <div class="cp-role">Role 3 — Parimishetti Sri Sai Ram (252U1R9119)</div>
+          <div class="cp-desc">Auth Middleware (401) &amp; Access Rule (403 for Staff)</div>
+        </div>
+      
+        <div class="cp-card cp-pass">
+          <div class="cp-top">
+            <span class="cp-badge">Checkpoint 4</span>
+            <span class="status-pill pill-pass">PASSED (7/7)</span>
+          </div>
+          <div class="cp-role">Role 4 — Pappireddy Charan Reddy (252U1R9118)</div>
+          <div class="cp-desc">Bins &amp; Items CRUD + Bin Capacity Limit Rule (400)</div>
+        </div>
+      
+        <div class="cp-card cp-pass">
+          <div class="cp-top">
+            <span class="cp-badge">Checkpoint 5</span>
+            <span class="status-pill pill-pass">PASSED (4/4)</span>
+          </div>
+          <div class="cp-role">Role 5 — Patha Srinidhi (252U1R9121)</div>
+          <div class="cp-desc">Validation, Error Handling &amp; Non-Negative Stock Data Rule (400)</div>
+        </div>
+      
+      </div>
+    </section>
+
+    <section id="auth-access-section">
+      <h2 class="section-heading">
+        <span>Authentication, Password Hashing, JWT &amp; Access Rule</span>
+        <span class="section-sub">Checkpoints 1, 2 &amp; 3 (Roles 1, 2 &amp; 3)</span>
+      </h2>
+      
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-get">GET</span>
+            <code class="endpoint">/</code>
+            <span class="test-title">Health Check (GET /)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 1</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (12 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;project&quot;: &quot;LG9 — Warehouse Inventory Backend (Brief 33)&quot;,
+  &quot;status&quot;: &quot;running&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-15T15:57:03.772Z&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/auth/register</code>
+            <span class="test-title">Register Staff User</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 1</span>
+            <span class="http-badge http-pass">HTTP 201</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        <div class="test-note">Response omits password field</div>
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;name&quot;: &quot;Verify Staff&quot;,
+  &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+  &quot;password&quot;: &quot;StaffPassword@123&quot;,
+  &quot;role&quot;: &quot;staff&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (288 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;User registered successfully&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9a&quot;,
+    &quot;name&quot;: &quot;Verify Staff&quot;,
+    &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+    &quot;role&quot;: &quot;staff&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.003Z&quot;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/auth/register</code>
+            <span class="test-title">Register Supervisor User</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 1</span>
+            <span class="http-badge http-pass">HTTP 201</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;name&quot;: &quot;Verify Supervisor&quot;,
+  &quot;email&quot;: &quot;supervisor.verify.223762@lg9warehouse.com&quot;,
+  &quot;password&quot;: &quot;SuperPassword@123&quot;,
+  &quot;role&quot;: &quot;supervisor&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (180 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;User registered successfully&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9d&quot;,
+    &quot;name&quot;: &quot;Verify Supervisor&quot;,
+    &quot;email&quot;: &quot;supervisor.verify.223762@lg9warehouse.com&quot;,
+    &quot;role&quot;: &quot;supervisor&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.188Z&quot;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/auth/register</code>
+            <span class="test-title">Reject Duplicate Email Registration</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 1</span>
+            <span class="http-badge http-pass">HTTP 409</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;name&quot;: &quot;Verify Staff&quot;,
+  &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+  &quot;password&quot;: &quot;StaffPassword@123&quot;,
+  &quot;role&quot;: &quot;staff&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (55 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;A user with this email already exists&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-db">DB</span>
+            <code class="endpoint">mongodb://warehouse_inventory.users</code>
+            <span class="test-title">Verify Password Stored as Bcrypt Hash in MongoDB Atlas</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 1</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        <div class="test-note">Confirmed salt rounds = 10 ($2a$10$ / $2b$10$) and bcrypt.compare() === true</div>
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (0 ms)</div>
+            <pre>{
+  &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+  &quot;storedPasswordPrefix&quot;: &quot;$2a$10$5EakAmg9O47x4RoKBjAgke...&quot;,
+  &quot;bcryptHashValid&quot;: true
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/auth/login</code>
+            <span class="test-title">Login Staff &amp; Verify Signed JWT</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 2</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+  &quot;password&quot;: &quot;StaffPassword@123&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (165 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Login successful&quot;,
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9a&quot;,
+    &quot;name&quot;: &quot;Verify Staff&quot;,
+    &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;,
+    &quot;role&quot;: &quot;staff&quot;
+  },
+  &quot;decodedJwtPayload&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9a&quot;,
+    &quot;role&quot;: &quot;staff&quot;,
+    &quot;email&quot;: &quot;staff.verify.223762@lg9warehouse.com&quot;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/auth/login</code>
+            <span class="test-title">Login Supervisor &amp; Verify Signed JWT</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 2</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;email&quot;: &quot;supervisor.verify.223762@lg9warehouse.com&quot;,
+  &quot;password&quot;: &quot;SuperPassword@123&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (122 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Login successful&quot;,
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9d&quot;,
+    &quot;name&quot;: &quot;Verify Supervisor&quot;,
+    &quot;email&quot;: &quot;supervisor.verify.223762@lg9warehouse.com&quot;,
+    &quot;role&quot;: &quot;supervisor&quot;
+  },
+  &quot;decodedJwtPayload&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64c9d&quot;,
+    &quot;role&quot;: &quot;supervisor&quot;,
+    &quot;email&quot;: &quot;supervisor.verify.223762@lg9warehouse.com&quot;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-get">GET</span>
+            <code class="endpoint">/api/bins</code>
+            <span class="test-title">Protected Route Without Token Returns 401</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 3</span>
+            <span class="http-badge http-pass">HTTP 401</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (1 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Not authorized: missing or malformed Bearer token&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-get">GET</span>
+            <code class="endpoint">/api/bins</code>
+            <span class="test-title">Protected Route With Valid Bearer Token Returns 200</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 3</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (56 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;count&quot;: 0
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-patch">PATCH</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6/remove-stock</code>
+            <span class="test-title">Access Rule Blocks Staff From Removing Stock (403 Forbidden)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 3</span>
+            <span class="http-badge http-pass">HTTP 403</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        <div class="test-note">Access Rule verified: staff role blocked with 403 Forbidden</div>
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;amount&quot;: 2
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (3 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Access denied: only supervisors are permitted to remove stock (Access Rule)&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+
+    <section id="crud-rules-section">
+      <h2 class="section-heading">
+        <span>Bins &amp; Items CRUD, Limit Rule &amp; Data Rule</span>
+        <span class="section-sub">Checkpoints 4 &amp; 5 (Roles 4 &amp; 5)</span>
+      </h2>
+      
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/bins</code>
+            <span class="test-title">Create Bin (Capacity = 10)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 201</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;code&quot;: &quot;BIN-V223762&quot;,
+  &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+  &quot;capacity&quot;: 10
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (55 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Bin created successfully&quot;,
+  &quot;data&quot;: {
+    &quot;code&quot;: &quot;BIN-V223762&quot;,
+    &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+    &quot;capacity&quot;: 10,
+    &quot;currentLoad&quot;: 0,
+    &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.808Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-15T15:57:04.808Z&quot;,
+    &quot;__v&quot;: 0
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/items</code>
+            <span class="test-title">Create Item in Bin (Qty = 4 -&gt; Bin Load = 4/10)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 201</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;sku&quot;: &quot;SKU-V223762&quot;,
+  &quot;name&quot;: &quot;Hydraulic Pallet Jack&quot;,
+  &quot;quantity&quot;: 4,
+  &quot;bin&quot;: &quot;6b2163506054a61b2ca64ca3&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (271 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Item created successfully&quot;,
+  &quot;data&quot;: {
+    &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca6&quot;,
+    &quot;sku&quot;: &quot;SKU-V223762&quot;,
+    &quot;name&quot;: &quot;Hydraulic Pallet Jack&quot;,
+    &quot;quantity&quot;: 4,
+    &quot;bin&quot;: {
+      &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+      &quot;code&quot;: &quot;BIN-V223762&quot;,
+      &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+      &quot;capacity&quot;: 10,
+      &quot;currentLoad&quot;: 4
+    },
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.920Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-15T15:57:04.920Z&quot;,
+    &quot;__v&quot;: 0
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-patch">PATCH</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6/add-stock</code>
+            <span class="test-title">Add Stock Within Capacity (+4 -&gt; Bin Load = 8/10)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;amount&quot;: 4
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (329 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Added 4 unit(s) to item SKU-V223762&quot;,
+  &quot;data&quot;: {
+    &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca6&quot;,
+    &quot;sku&quot;: &quot;SKU-V223762&quot;,
+    &quot;name&quot;: &quot;Hydraulic Pallet Jack&quot;,
+    &quot;quantity&quot;: 8,
+    &quot;bin&quot;: {
+      &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+      &quot;code&quot;: &quot;BIN-V223762&quot;,
+      &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+      &quot;capacity&quot;: 10,
+      &quot;currentLoad&quot;: 8
+    },
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.920Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-15T15:57:05.240Z&quot;,
+    &quot;__v&quot;: 0
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-patch">PATCH</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6/add-stock</code>
+            <span class="test-title">Limit Rule Blocks Overflow (+5 Exceeds Capacity 10 -&gt; 400)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 400</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        <div class="test-note">Limit Rule verified: bin.currentLoad (8) + 5 &gt; capacity (10) rejected</div>
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;amount&quot;: 5
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (94 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Limit Rule violation: bin BIN-V223762 capacity exceeded (currentLoad: 8, adding: 5, capacity: 10)&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-patch">PATCH</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6/remove-stock</code>
+            <span class="test-title">Supervisor Removes Valid Stock (-3 -&gt; Qty = 5, Bin Load = 5)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 5</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;amount&quot;: 3
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (413 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Removed 3 unit(s) from item SKU-V223762&quot;,
+  &quot;data&quot;: {
+    &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca6&quot;,
+    &quot;sku&quot;: &quot;SKU-V223762&quot;,
+    &quot;name&quot;: &quot;Hydraulic Pallet Jack&quot;,
+    &quot;quantity&quot;: 5,
+    &quot;bin&quot;: {
+      &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+      &quot;code&quot;: &quot;BIN-V223762&quot;,
+      &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+      &quot;capacity&quot;: 10,
+      &quot;currentLoad&quot;: 5
+    },
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.920Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-15T15:57:05.737Z&quot;,
+    &quot;__v&quot;: 0
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-patch">PATCH</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6/remove-stock</code>
+            <span class="test-title">Data Rule Blocks Negative Stock (Remove 10 When Qty = 5 -&gt; 400)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 5</span>
+            <span class="http-badge http-pass">HTTP 400</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        <div class="test-note">Data Rule verified: stock cannot go negative</div>
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;amount&quot;: 10
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (71 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Data Rule violation: stock cannot go negative (available: 5, requested removal: 10)&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-post">POST</span>
+            <code class="endpoint">/api/items</code>
+            <span class="test-title">Data Rule Blocks Negative Initial Quantity (-5 -&gt; 400)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 5</span>
+            <span class="http-badge http-pass">HTTP 400</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;sku&quot;: &quot;NEG-223762&quot;,
+  &quot;name&quot;: &quot;Invalid Negative Item&quot;,
+  &quot;quantity&quot;: -5,
+  &quot;bin&quot;: &quot;6b2163506054a61b2ca64ca3&quot;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (4 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Data Rule violation: stock cannot go negative (initial quantity must be &gt;= 0)&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-get">GET</span>
+            <code class="endpoint">/api/items/not-a-valid-object-id</code>
+            <span class="test-title">Error Handler Handles Invalid ObjectId CastError Cleanly (400)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 5</span>
+            <span class="http-badge http-pass">HTTP 400</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (3 ms)</div>
+            <pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Invalid _id: not-a-valid-object-id&quot;
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-put">PUT</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6</code>
+            <span class="test-title">Update Item (PUT) Synchronizes Bin Load (6/10)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>{
+  &quot;name&quot;: &quot;Hydraulic Pallet Jack Mk2&quot;,
+  &quot;quantity&quot;: 6
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (322 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Item updated successfully&quot;,
+  &quot;data&quot;: {
+    &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca6&quot;,
+    &quot;sku&quot;: &quot;SKU-V223762&quot;,
+    &quot;name&quot;: &quot;Hydraulic Pallet Jack Mk2&quot;,
+    &quot;quantity&quot;: 6,
+    &quot;bin&quot;: {
+      &quot;_id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+      &quot;code&quot;: &quot;BIN-V223762&quot;,
+      &quot;location&quot;: &quot;Aisle 3, Rack B&quot;,
+      &quot;capacity&quot;: 10,
+      &quot;currentLoad&quot;: 6
+    },
+    &quot;createdAt&quot;: &quot;2026-12-15T15:57:04.920Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-15T15:57:06.198Z&quot;,
+    &quot;__v&quot;: 0
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-delete">DELETE</span>
+            <code class="endpoint">/api/items/6b2163506054a61b2ca64ca6</code>
+            <span class="test-title">Delete Item Releases Bin Load Back to 0</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (246 ms)</div>
+            <pre>{
+  &quot;deleteResult&quot;: {
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Item deleted successfully&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;6b2163506054a61b2ca64ca6&quot;,
+      &quot;sku&quot;: &quot;SKU-V223762&quot;
+    }
+  },
+  &quot;binCurrentLoadAfterDelete&quot;: 0
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-card border-pass">
+        <div class="test-header">
+          <div class="test-title-group">
+            <span class="method-badge method-delete">DELETE</span>
+            <code class="endpoint">/api/bins/6b2163506054a61b2ca64ca3</code>
+            <span class="test-title">Delete Empty Bin Succeeds (200)</span>
+          </div>
+          <div class="test-meta">
+            <span class="cp-tag">Checkpoint 4</span>
+            <span class="http-badge http-pass">HTTP 200</span>
+            <span class="status-pill pill-pass">PASS</span>
+          </div>
+        </div>
+        
+        <div class="payload-grid">
+          <div class="code-box">
+            <div class="code-label">Request Payload</div>
+            <pre>(No request body)</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-label">Response JSON (193 ms)</div>
+            <pre>{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Bin deleted successfully&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;6b2163506054a61b2ca64ca3&quot;,
+    &quot;code&quot;: &quot;BIN-V223762&quot;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+  </div>
+  <script>
+    (function () {
+      const view = new URLSearchParams(window.location.search).get('view');
+      if (!view) return;
+      const summary = document.getElementById('summary-section');
+      const auth = document.getElementById('auth-access-section');
+      const crud = document.getElementById('crud-rules-section');
+      if (view === 'summary') {
+        auth.style.display = 'none';
+        crud.style.display = 'none';
+      } else if (view === 'auth') {
+        summary.style.display = 'none';
+        crud.style.display = 'none';
+      } else if (view === 'crud') {
+        summary.style.display = 'none';
+        auth.style.display = 'none';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+{
+  "info": {
+    "_postman_id": "lg9-warehouse-inventory-brief-33",
+    "name": "LG9 — Warehouse Inventory Backend (Brief 33)",
+    "description": "Complete Postman v2.1 test collection authored by Role 5 (Patha Srinidhi, 252U1R9121) covering all 5 checkpoints: Registration & Hashing, Login & JWT, Auth Middleware & Access Rule, Bins/Items CRUD & Limit Rule, and Validation/Error Handling & Data Rule.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
+    { "key": "staffToken", "value": "", "type": "string" },
+    { "key": "supervisorToken", "value": "", "type": "string" },
+    { "key": "binId", "value": "", "type": "string" },
+    { "key": "itemId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "GET Server Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('API reports running status', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.status).to.eql('running');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Checkpoint 1 — Register (Role 1)",
+      "item": [
+        {
+          "name": "Register Staff User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 (Created)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Returns user without password field', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.user.role).to.eql('staff');",
+                  "  pm.expect(json.user.password).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Warehouse Staff\",\n  \"email\": \"staff.lg9@warehouse.com\",\n  \"password\": \"Staff@123\",\n  \"role\": \"staff\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Supervisor User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 (Created)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Returns supervisor user without password field', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.user.role).to.eql('supervisor');",
+                  "  pm.expect(json.user.password).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Warehouse Supervisor\",\n  \"email\": \"supervisor.lg9@warehouse.com\",\n  \"password\": \"Super@123\",\n  \"role\": \"supervisor\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Duplicate Email (Expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejects duplicate email with 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Staff\",\n  \"email\": \"staff.lg9@warehouse.com\",\n  \"password\": \"Staff@123\",\n  \"role\": \"staff\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Checkpoint 2 — Login & JWT (Role 2)",
+      "item": [
+        {
+          "name": "Login Staff (Auto-save staffToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns signed JWT token and saves staffToken', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.user.role).to.eql('staff');",
+                  "  pm.collectionVariables.set('staffToken', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff.lg9@warehouse.com\",\n  \"password\": \"Staff@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Supervisor (Auto-save supervisorToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns signed JWT token and saves supervisorToken', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.user.role).to.eql('supervisor');",
+                  "  pm.collectionVariables.set('supervisorToken', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"supervisor.lg9@warehouse.com\",\n  \"password\": \"Super@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Checkpoint 3 — Auth Middleware (Role 3)",
+      "item": [
+        {
+          "name": "GET Bins Without Token (Expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Protected route returns 401 without token', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/bins"
+          }
+        },
+        {
+          "name": "GET Bins With Valid Token (Expect 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Protected route succeeds with valid token (200)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/bins"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Checkpoint 4 — Bins & Items CRUD + Limit Rule (Role 4)",
+      "item": [
+        {
+          "name": "Create Bin (Capacity 10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Saves binId and initializes currentLoad to 0', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.capacity).to.eql(10);",
+                  "  pm.expect(json.data.currentLoad).to.eql(0);",
+                  "  pm.collectionVariables.set('binId', json.data._id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIN-A1\",\n  \"location\": \"Aisle 1, Shelf 2\",\n  \"capacity\": 10\n}"
+            },
+            "url": "{{baseUrl}}/api/bins"
+          }
+        },
+        {
+          "name": "Create Item in Bin (Initial Qty 4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Saves itemId and updates bin currentLoad to 4', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.quantity).to.eql(4);",
+                  "  pm.expect(json.data.bin.currentLoad).to.eql(4);",
+                  "  pm.collectionVariables.set('itemId', json.data._id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-1001\",\n  \"name\": \"Industrial Barcode Scanner\",\n  \"quantity\": 4,\n  \"bin\": \"{{binId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "Add Stock Within Limit (+4 -> Total 8/10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Item quantity and bin currentLoad both become 8', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.quantity).to.eql(8);",
+                  "  pm.expect(json.data.bin.currentLoad).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}/add-stock"
+          }
+        },
+        {
+          "name": "Add Stock Over Bin Capacity (+5 -> Exceeds 10, Expect 400 Limit Rule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Limit Rule blocks overflow with 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response explains Limit Rule violation', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message.toLowerCase()).to.include('capacity');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}/add-stock"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Checkpoint 3 & 5 — Access Rule & Data Rule (Roles 3 & 5)",
+      "item": [
+        {
+          "name": "Staff Attempts to Remove Stock (Expect 403 Access Rule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Access Rule blocks staff with 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Response mentions supervisor access rule', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message.toLowerCase()).to.include('supervisor');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}/remove-stock"
+          }
+        },
+        {
+          "name": "Supervisor Removes Valid Stock (-3 -> Remaining 5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Quantity and bin currentLoad both drop to 5', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.quantity).to.eql(5);",
+                  "  pm.expect(json.data.bin.currentLoad).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 3\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}/remove-stock"
+          }
+        },
+        {
+          "name": "Supervisor Removes More Than Available (-10 -> Expect 400 Data Rule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Data Rule blocks negative stock with 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response explains Data Rule violation', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message.toLowerCase()).to.include('negative');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 10\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}/remove-stock"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Full CRUD Verification (GET, PUT, DELETE)",
+      "item": [
+        {
+          "name": "GET All Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "GET Item By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "PUT Update Item Name & Quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Item updated and bin load synchronized', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.quantity).to.eql(6);",
+                  "  pm.expect(json.data.bin.currentLoad).to.eql(6);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Industrial Barcode Scanner Pro\",\n  \"quantity\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "PUT Update Bin Location & Capacity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Bin updated cleanly', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.capacity).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Aisle 1, Shelf 3\",\n  \"capacity\": 12\n}"
+            },
+            "url": "{{baseUrl}}/api/bins/{{binId}}"
+          }
+        },
+        {
+          "name": "DELETE Item (Releases Bin Load)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "DELETE Bin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supervisorToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/bins/{{binId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
