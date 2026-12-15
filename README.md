@@ -184,13 +184,13 @@ This tests all 5 checkpoints against the live server and MongoDB Atlas (includin
 
 ---
 
-## Live Verification Screenshots (MongoDB Atlas)
+## Live Verification Screenshots (Real Windows PowerShell + Postman Newman CLI)
 
-### 1. All 5 Checkpoints Passed (21/21 Checks)
+### 1. All 5 Checkpoints Passed (`npm run verify` 21/21 + Postman Newman CLI 35/35 Assertions)
 ![All 5 Checkpoints Passed](docs/screenshots/01-all-checkpoints-passed.png)
 
-### 2. Authentication, Bcrypt Hashing, JWT & Access Rule (Roles 1–3)
+### 2. Authentication, MongoDB Atlas Bcrypt Hash, JWT & Access Rule (Roles 1–3)
 ![Auth and Access Rule](docs/screenshots/02-auth-and-access-rule.png)
 
-### 3. Bins & Items CRUD, Limit Rule & Data Rule (Roles 4–5)
+### 3. Bins & Items CRUD, Limit Rule (`400`) & Data Rule (`400`) (Roles 4–5)
 ![CRUD, Limit Rule, and Data Rule](docs/screenshots/03-crud-limit-and-data-rules.png)
