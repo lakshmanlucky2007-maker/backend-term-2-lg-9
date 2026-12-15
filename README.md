@@ -1,5 +1,8 @@
 # LG9 — Warehouse Inventory Backend (Brief 33)
 
+> **Live Public API:** https://lg9-warehouse-inventory-3irm.onrender.com  
+> **GitHub Repository:** https://github.com/lakshmanlucky2007-maker/backend-term-2-lg-9
+
 A modular, role-based REST API for **Warehouse Inventory Management** built with **Node.js**, **Express**, and **MongoDB (Mongoose)**. Designed strictly around a **5-Role Modular Architecture** where every team member owns isolated files, middleware, controllers, and verification checkpoints.
 
 ---
@@ -107,7 +110,10 @@ This tests all 5 checkpoints against the live server and MongoDB Atlas (includin
 
 ## Live Cloud Deployment (Render)
 
-This repository includes a [`render.yaml`](render.yaml) Blueprint for one-click deployment on **Render**:
+- **Live Base URL:** https://lg9-warehouse-inventory-3irm.onrender.com
+- **Health Check:** https://lg9-warehouse-inventory-3irm.onrender.com/
+
+This repository also includes a [`render.yaml`](render.yaml) Blueprint for one-click deployment on **Render**:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/lakshmanlucky2007-maker/backend-term-2-lg-9)
 
@@ -189,7 +195,7 @@ This repository includes a [`render.yaml`](render.yaml) Blueprint for one-click 
 
 1. Open **Postman** and click **Import**.
 2. Select `postman/LG9_Warehouse_Inventory.postman_collection.json`.
-3. Ensure the server is running on `http://localhost:5000` (matches the `baseUrl` collection variable).
+3. The `baseUrl` collection variable is pre-configured to the live Render API (`https://lg9-warehouse-inventory-3irm.onrender.com`). You can switch it to `http://localhost:5000` for local testing.
 4. Click **Run collection** in Postman Collection Runner:
    - Tokens (`staffToken`, `supervisorToken`) and IDs (`binId`, `itemId`) are automatically captured by `pm.test(...)` scripts.
    - All 5 checkpoints, including `401` (no token), `403` (Access Rule), `400` (Limit Rule), `400` (Data Rule), and full CRUD are verified automatically.

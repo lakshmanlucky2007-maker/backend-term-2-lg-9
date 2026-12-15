@@ -21,7 +21,7 @@ const Bin = require('../models/Bin');
 const Item = require('../models/Item');
 
 const PORT = process.env.PORT || 5000;
-const BASE_URL = `http://localhost:${PORT}`;
+const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 
 const results = [];
 
