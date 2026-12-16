@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LG9 — Warehouse Inventory Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">LG9</div>
+      <div>
+        <h1>Warehouse Inventory</h1>
+        <span class="brand-sub">Brief 33 &bull; Node.js + Express + MongoDB Atlas</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="api-status-pill" class="pill pill-neutral">Checking API...</span>
+      <div id="user-badge" class="user-badge hidden">
+        <span id="user-name-label" class="user-name"></span>
+        <span id="user-role-pill" class="pill"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth View (Visible when logged out) -->
+    <section id="auth-section" class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h2>Sign In or Create Account</h2>
+          <p>Register as <strong>Staff</strong> or <strong>Supervisor</strong> to test RBAC, Bin Capacity Limit Rule, and Non-Negative Stock Data Rule live.</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="login">Login (Role 2)</button>
+          <button class="tab-btn" data-tab="register">Register (Role 1)</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-stack">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" placeholder="supervisor@warehouse.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Login &amp; Get JWT</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="form-stack hidden">
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="e.g. Lakshman" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" placeholder="user@warehouse.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input id="reg-password" type="password" minlength="6" placeholder="Minimum 6 characters" required />
+          </div>
+          <div class="field">
+            <label for="reg-role">Role</label>
+            <select id="reg-role">
+              <option value="staff">Staff (Add Stock &amp; CRUD — Blocked from Removing Stock)</option>
+              <option value="supervisor">Supervisor (Full Access — Can Remove Stock)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Register Account (bcrypt)</button>
+        </form>
+
+        <div class="auth-footer">
+          <button id="test-unauth-btn" type="button" class="btn btn-outline btn-sm">
+            Test Protected Route Without Token (Expect 401)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard View (Visible when logged in) -->
+    <section id="dashboard-section" class="hidden">
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Bins</span>
+          <strong id="kpi-bins" class="kpi-value">0</strong>
+          <span class="kpi-sub">Active warehouse storage bins</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Items (SKUs)</span>
+          <strong id="kpi-items" class="kpi-value">0</strong>
+          <span class="kpi-sub">Tracked inventory records</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Stock / Capacity</span>
+          <strong id="kpi-capacity" class="kpi-value">0 / 0</strong>
+          <div class="progress-track">
+            <div id="kpi-capacity-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Access Level</span>
+          <strong id="kpi-role" class="kpi-value">—</strong>
+          <span id="kpi-role-note" class="kpi-sub">Role 3 Access Rule</span>
+        </div>
+      </div>
+
+      <!-- Main Workspace Grid -->
+      <div class="workspace-grid">
+        <!-- Bins Column -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Warehouse Bins</h2>
+              <p class="panel-sub">Role 4 CRUD &bull; Capacity Limit Rule enforced on every stock change</p>
+            </div>
+            <button id="refresh-all-btn" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+
+          <form id="create-bin-form" class="inline-form">
+            <input id="bin-code" type="text" placeholder="Code (e.g. BIN-A1)" required />
+            <input id="bin-location" type="text" placeholder="Location (e.g. Aisle 1)" required />
+            <input id="bin-capacity" type="number" min="1" placeholder="Capacity" required />
+            <button type="submit" class="btn btn-primary">+ Create Bin</button>
+          </form>
+
+          <div id="bins-list" class="cards-list">
+            <div class="empty-state">No bins yet. Create one above to get started.</div>
+          </div>
+        </div>
+
+        <!-- Items Column -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Inventory Items &amp; Stock Control</h2>
+              <p class="panel-sub">Add Stock (Limit Rule 400) &bull; Remove Stock (Supervisor Only 403 &amp; Data Rule 400)</p>
+            </div>
+          </div>
+
+          <form id="create-item-form" class="inline-form item-form">
+            <input id="item-sku" type="text" placeholder="SKU (e.g. SKU-101)" required />
+            <input id="item-name" type="text" placeholder="Item Name" required />
+            <input id="item-qty" type="number" min="0" value="0" placeholder="Initial Qty" required />
+            <select id="item-bin" required>
+              <option value="">Select Bin...</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ Add Item</button>
+          </form>
+
+          <div id="items-list" class="cards-list">
+            <div class="empty-state">No items yet. Create a bin first, then add items.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live API Activity Inspector -->
+      <section class="panel inspector-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Live API Activity Log</h2>
+            <p class="panel-sub">Real HTTP requests &amp; status codes from the live Express + MongoDB Atlas backend</p>
+          </div>
+          <div class="header-actions">
+            <button id="dash-test-unauth-btn" class="btn btn-outline btn-sm">Test 401 (No Token)</button>
+            <button id="clear-log-btn" class="btn btn-ghost btn-sm">Clear Log</button>
+          </div>
+        </div>
+        <div id="api-log" class="api-log">
+          <div class="log-empty">Interact with the dashboard above to inspect live API responses.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Edit Item Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Edit Record</h3>
+        <button id="modal-close" class="btn btn-ghost btn-sm">&times;</button>
+      </div>
+      <form id="edit-form" class="form-stack">
+        <div id="modal-fields" class="form-stack"></div>
+        <div class="modal-footer">
+          <button type="button" id="modal-cancel" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

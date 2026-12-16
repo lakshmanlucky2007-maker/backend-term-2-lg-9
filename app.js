@@ -8,6 +8,7 @@
  * ============================================================================
  */
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
@@ -26,14 +27,28 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Health Check Route
+// Serve static frontend assets (CSS, JS) without intercepting GET / JSON health checks
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir, { index: false }));
+
+const healthPayload = () => ({
+  success: true,
+  project: 'LG9 — Warehouse Inventory Backend (Brief 33)',
+  status: 'running',
+  timestamp: new Date().toISOString(),
+});
+
+// Explicit JSON Health Route for frontend & monitoring
+app.get('/api/health', (req, res) => {
+  res.status(200).json(healthPayload());
+});
+
+// Root Route: Serves interactive HTML frontend to browsers, JSON health check to API/Postman/Newman
 app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    project: 'LG9 — Warehouse Inventory Backend (Brief 33)',
-    status: 'running',
-    timestamp: new Date().toISOString(),
-  });
+  if (req.headers.accept && req.headers.accept.includes('text/html')) {
+    return res.sendFile(path.join(publicDir, 'index.html'));
+  }
+  return res.status(200).json(healthPayload());
 });
 
 // Mount Modular Routes

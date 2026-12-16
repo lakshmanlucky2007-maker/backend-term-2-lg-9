@@ -1,9 +1,10 @@
-# LG9 — Warehouse Inventory Backend (Brief 33)
+# LG9 — Warehouse Inventory Full-Stack App (Brief 33)
 
-> **Live Public API:** https://lg9-warehouse-inventory-3irm.onrender.com  
+> **Live Web App & API:** https://lg9-warehouse-inventory-3irm.onrender.com  
+> **API Health JSON:** https://lg9-warehouse-inventory-3irm.onrender.com/api/health  
 > **GitHub Repository:** https://github.com/lakshmanlucky2007-maker/backend-term-2-lg-9
 
-A modular, role-based REST API for **Warehouse Inventory Management** built with **Node.js**, **Express**, and **MongoDB (Mongoose)**. Designed strictly around a **5-Role Modular Architecture** where every team member owns isolated files, middleware, controllers, and verification checkpoints.
+A complete full-stack **Warehouse Inventory Management** web application and modular REST API built with **Node.js**, **Express**, **MongoDB (Mongoose)**, and a responsive **HTML5/CSS3/Vanilla JS** dashboard (`public/`). Designed strictly around a **5-Role Modular Architecture** where every team member owns isolated files, middleware, controllers, and verification checkpoints.
 
 ---
 
